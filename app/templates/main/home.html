@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}HabitFlow | Daily habit tracker{% endblock %}
+{% block content %}
+<section class="grid lg:grid-cols-2 gap-10 items-center py-10">
+    <div>
+        <span class="inline-flex rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300 px-3 py-1 text-sm font-medium">Build consistency with clarity</span>
+        <h1 class="mt-5 text-4xl md:text-5xl font-bold tracking-tight">A modern habit tracker built for daily momentum.</h1>
+        <p class="mt-5 text-lg text-slate-600 dark:text-slate-300">Track habits, monitor streaks, view calendar heatmaps, and understand your progress with clean dashboards and useful stats.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a href="{{ url_for('auth.register') }}" class="rounded-2xl bg-brand-600 text-white px-5 py-3 font-medium">Create free account</a>
+            <a href="{{ url_for('auth.login') }}" class="rounded-2xl border border-slate-200 dark:border-slate-700 px-5 py-3 font-medium">Sign in</a>
+        </div>
+    </div>
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <div class="grid grid-cols-7 gap-2">
+            {% for i in range(84) %}
+                <div class="h-7 rounded-md {% if i % 4 == 0 %}bg-emerald-500/80{% elif i % 3 == 0 %}bg-emerald-400/50{% elif i % 2 == 0 %}bg-emerald-300/40{% else %}bg-slate-200 dark:bg-slate-800{% endif %}"></div>
+            {% endfor %}
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 mt-6">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">Current streak</div><div class="text-2xl font-bold mt-2">12 days</div></div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">Best habit</div><div class="text-2xl font-bold mt-2">Reading</div></div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">30-day consistency</div><div class="text-2xl font-bold mt-2">86%</div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

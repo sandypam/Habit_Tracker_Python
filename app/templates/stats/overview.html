@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Stats | HabitFlow{% endblock %}
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold">Stats & trends</h1>
+    <p class="mt-1 text-slate-600 dark:text-slate-300">See how your habits are performing over time.</p>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-6">
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">12-day trend</h2>
+        <canvas id="trendChart" height="220"></canvas>
+    </div>
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Best performing habits</h2>
+        <canvas id="bestHabitChart" height="220"></canvas>
+    </div>
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Weekly summary</h2>
+        <canvas id="weeklySummaryChart" height="220"></canvas>
+    </div>
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Monthly summary</h2>
+        <canvas id="monthlySummaryChart" height="220"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: { labels: {{ trend_labels | tojson }}, datasets: [{ data: {{ trend_data | tojson }}, tension: 0.35 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('bestHabitChart'), {
+  type: 'bar',
+  data: { labels: {{ best_habits | map(attribute='name') | list | tojson }}, datasets: [{ data: {{ best_habits | map(attribute='value') | list | tojson }}, borderRadius: 10 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+new Chart(document.getElementById('weeklySummaryChart'), {
+  type: 'bar',
+  data: { labels: {{ weekly_summary | map(attribute='label') | list | tojson }}, datasets: [{ data: {{ weekly_summary | map(attribute='value') | list | tojson }}, borderRadius: 10 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('monthlySummaryChart'), {
+  type: 'bar',
+  data: { labels: {{ monthly_summary | map(attribute='label') | list | tojson }}, datasets: [{ data: {{ monthly_summary | map(attribute='value') | list | tojson }}, borderRadius: 10 }] },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

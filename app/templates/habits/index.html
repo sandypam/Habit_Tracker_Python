@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Habits | HabitFlow{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1 class="text-3xl font-bold">Manage habits</h1>
+        <p class="text-slate-600 dark:text-slate-300 mt-1">Organize, reorder, archive, and review your habits.</p>
+    </div>
+    <a href="{{ url_for('habits.create') }}" class="rounded-2xl bg-brand-600 text-white px-4 py-3 font-medium">New habit</a>
+</div>
+
+<div x-data="sortableHabits()" class="grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Active habits</h2>
+        <div id="sortable-list" class="space-y-3">
+            {% for habit in active_habits %}
+            <div draggable="true" data-id="{{ habit.id }}" class="sortable-item rounded-2xl border border-slate-200 dark:border-slate-800 p-4 bg-white dark:bg-slate-900">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <span class="cursor-move">↕</span>
+                            <a href="{{ url_for('habits.detail', habit_id=habit.id) }}" class="font-semibold hover:text-brand-500">{{ habit.name }}</a>
+                            <span class="text-xs rounded-full px-2 py-1 bg-slate-100 dark:bg-slate-800">{{ habit.category or 'general' }}</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-2">{{ habit.description }}</p>
+                    </div>
+                    <form method="post" action="{{ url_for('habits.archive', habit_id=habit.id) }}">
+                        <button class="text-sm rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2">Archive</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">No active habits yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Archived</h2>
+        <div class="space-y-3">
+            {% for habit in archived_habits %}
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+                <div class="font-semibold">{{ habit.name }}</div>
+                <form method="post" action="{{ url_for('habits.restore', habit_id=habit.id) }}" class="mt-3">
+                    <button class="text-sm rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2">Restore</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="text-sm text-slate-500">No archived habits.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

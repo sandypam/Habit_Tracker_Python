@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Create Habit | HabitFlow{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm" x-data="{ frequency: 'daily' }">
+    <h1 class="text-3xl font-bold">Create a habit</h1>
+    <p class="mt-2 text-slate-600 dark:text-slate-300">Set up your habit, reminder schedule, and visual styling.</p>
+
+    <form method="post" class="mt-6 grid md:grid-cols-2 gap-5">
+        <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1">Habit name</label>
+            <input type="text" name="name" required class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+        </div>
+        <div class="md:col-span-2">
+            <label class="block text-sm font-medium mb-1">Description</label>
+            <textarea name="description" rows="3" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3"></textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Category</label>
+            <select name="category" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+                <option value="">Select one</option>
+                <option>health</option>
+                <option>productivity</option>
+                <option>learning</option>
+                <option>fitness</option>
+                <option>personal</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Color label</label>
+            <select name="color" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+                <option value="emerald">Emerald</option>
+                <option value="sky">Sky</option>
+                <option value="violet">Violet</option>
+                <option value="rose">Rose</option>
+                <option value="amber">Amber</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1">Reminder frequency</label>
+            <select name="frequency" x-model="frequency" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+                <option value="daily">Daily</option>
+                <option value="weekdays">Specific weekdays</option>
+                <option value="every_x_days">Every X days</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Reminder time</label>
+            <input type="time" name="time_of_day" value="09:00" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+        </div>
+        <div class="md:col-span-2" x-show="frequency === 'weekdays'">
+            <label class="block text-sm font-medium mb-2">Weekdays</label>
+            <div class="flex flex-wrap gap-3">
+                {% for day in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}
+                <label class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm"><input type="checkbox" name="weekdays" value="{{ day }}"> {{ day }}</label>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="md:col-span-2" x-show="frequency === 'every_x_days'">
+            <label class="block text-sm font-medium mb-1">Every X days</label>
+            <input type="number" min="1" name="every_x_days" placeholder="3" class="w-full rounded-2xl border border-slate-300 dark:border-slate-700 bg-transparent px-4 py-3">
+        </div>
+        <div class="md:col-span-2">
+            <button class="rounded-2xl bg-brand-600 text-white px-5 py-3 font-medium">Save habit</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

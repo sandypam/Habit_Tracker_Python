@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ habit.name }} | HabitFlow{% endblock %}
+{% block content %}
+<div class="grid xl:grid-cols-3 gap-6">
+    <div class="xl:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <div class="flex items-center gap-3 mb-2">
+            <span class="inline-block w-3 h-3 rounded-full bg-{{ habit.color }}-500"></span>
+            <h1 class="text-3xl font-bold">{{ habit.name }}</h1>
+        </div>
+        <p class="text-slate-600 dark:text-slate-300">{{ habit.description }}</p>
+
+        <div class="grid md:grid-cols-3 gap-4 my-6">
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">Current streak</div><div class="mt-2 text-3xl font-bold">{{ habit.current_streak() }}</div></div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">Longest streak</div><div class="mt-2 text-3xl font-bold">{{ habit.longest_streak() }}</div></div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 p-4"><div class="text-sm text-slate-500">Last 30 days</div><div class="mt-2 text-3xl font-bold">{{ habit.completion_percentage() }}%</div></div>
+        </div>
+
+        <div>
+            <h2 class="font-semibold text-xl mb-4">Consistency heatmap</h2>
+            <div class="heatmap-grid">
+                {% for item in heatmap %}
+                    <div class="heatmap-cell {% if item.count >= 1 %}filled{% endif %}" title="{{ item.date }}"></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Weekly trend</h2>
+        <canvas id="habitWeeklyChart" height="260"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('habitWeeklyChart'), {
+  type: 'line',
+  data: {
+    labels: {{ habit.weekly_counts() | map(attribute='label') | list | tojson }},
+    datasets: [{ data: {{ habit.weekly_counts() | map(attribute='count') | list | tojson }}, tension: 0.35 }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}

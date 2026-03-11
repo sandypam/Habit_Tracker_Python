@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | HabitFlow{% endblock %}
+{% block content %}
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-3xl font-bold">Today's dashboard</h1>
+        <p class="text-slate-600 dark:text-slate-300 mt-1">Stay on track one day at a time.</p>
+    </div>
+    <a href="{{ url_for('habits.create') }}" class="rounded-2xl bg-brand-600 text-white px-4 py-3 font-medium">Add habit</a>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="font-semibold text-xl">Today's habits</h2>
+                <p class="text-sm text-slate-500">{{ completed_today }} of {{ total_habits }} completed</p>
+            </div>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-6">
+            <div class="h-full bg-brand-600 rounded-full" style="width: {{ progress }}%"></div>
+        </div>
+
+        <div class="space-y-3">
+            {% for habit in habits %}
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <span class="inline-block w-3 h-3 rounded-full bg-{{ habit.color }}-500"></span>
+                            <a href="{{ url_for('habits.detail', habit_id=habit.id) }}" class="font-semibold hover:text-brand-500">{{ habit.name }}</a>
+                            {% if habit.category %}<span class="text-xs rounded-full px-2 py-1 bg-slate-100 dark:bg-slate-800">{{ habit.category }}</span>{% endif %}
+                        </div>
+                        <p class="text-sm text-slate-500 mt-1">{{ habit.description }}</p>
+                        <div class="flex gap-4 mt-2 text-xs text-slate-500">
+                            <span>Current streak: {{ habit.current_streak() }}</span>
+                            <span>Longest: {{ habit.longest_streak() }}</span>
+                            <span>30-day: {{ habit.completion_percentage() }}%</span>
+                        </div>
+                    </div>
+                    <form method="post" action="{{ url_for('habits.toggle', habit_id=habit.id) }}">
+                        <input type="hidden" name="date" value="{{ today.isoformat() }}">
+                        <button class="rounded-2xl px-4 py-3 font-medium {% if habit.is_completed_on(today) %}bg-emerald-500 text-white{% else %}bg-slate-100 dark:bg-slate-800{% endif %}">
+                            {% if habit.is_completed_on(today) %}Completed{% else %}Check off{% endif %}
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center text-slate-500">No habits yet. Create your first one to get started.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+        <h2 class="font-semibold text-xl mb-4">Weekly overview</h2>
+        <canvas id="weeklyOverviewChart" height="220"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('weeklyOverviewChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ weekly_overview | map(attribute='label') | list | tojson }},
+    datasets: [{ data: {{ weekly_overview | map(attribute='count') | list | tojson }}, borderRadius: 10 }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endblock %}
